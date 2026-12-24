@@ -21,7 +21,7 @@ const ReportCard = ({ id, animal_type, description, image_urls, address, city, s
     <Link to={`/report/${id}`}>
       <Card className="group overflow-hidden transition-all hover:shadow-lg hover:-translate-y-1">
         <div className="aspect-[4/3] overflow-hidden">
-          <img src={imageUrl} alt={animal_type} className="h-full w-full object-cover transition-transform group-hover:scale-105" />
+          <img loading="lazy" src={imageUrl} alt={animal_type} className="h-full w-full object-cover transition-transform group-hover:scale-105" />
         </div>
         <CardContent className="p-4">
           <div className="mb-2 flex items-center justify-between">

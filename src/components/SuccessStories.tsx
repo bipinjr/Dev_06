@@ -48,7 +48,7 @@ const SuccessStories = () => {
             <motion.div key={story.name} {...fade} transition={{ delay: 0.15 * i, duration: 0.5 }}>
               <Card className="overflow-hidden">
                 <div className="aspect-[16/10] overflow-hidden">
-                  <img src={story.image} alt={`${story.name}'s rescue journey`} className="h-full w-full object-cover" />
+                  <img loading="lazy" src={story.image} alt={`${story.name}'s rescue journey`} className="h-full w-full object-cover" />
                 </div>
                 <CardContent className="p-5 space-y-3">
                   <div className="flex items-center justify-between">

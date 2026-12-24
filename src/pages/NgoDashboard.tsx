@@ -19,6 +19,11 @@ const NgoDashboard = () => {
   const [noteMap, setNoteMap] = useState<Record<string, string>>({});
   const [interests, setInterests] = useState<any[]>([]);
 
+  const fetchInterests = async (reportIds: string[]) => {
+    const { data } = await supabase.from('adoption_interests').select('*, profiles!adoption_interests_user_id_fkey(full_name)').in('report_id', reportIds);
+    setInterests(data ?? []);
+  };
+
   const fetchData = async () => {
     if (!user) return;
     setLoading(true);
@@ -29,10 +34,7 @@ const NgoDashboard = () => {
 
     // Fetch interests for assigned reports
     const assignedIds = (data ?? []).filter(r => r.assigned_ngo_id === user.id).map(r => r.id);
-    if (assignedIds.length > 0) {
-      const { data: intData } = await supabase.from('adoption_interests').select('*, profiles!adoption_interests_user_id_fkey(full_name)').in('report_id', assignedIds);
-      setInterests(intData ?? []);
-    }
+    if (assignedIds.length > 0) await fetchInterests(assignedIds);
     setLoading(false);
   };
 
@@ -42,20 +44,29 @@ const NgoDashboard = () => {
     : filter === 'mine' ? reports.filter(r => r.assigned_ngo_id === user?.id)
     : reports.filter(r => r.status === filter);
 
-  const claimReport = async (reportId: string) => {
-    if (!user) return;
-    const { error } = await supabase.from('rescue_reports').update({ assigned_ngo_id: user.id, status: 'in_progress' }).eq('id', reportId);
-    if (error) { toast.error(error.message); return; }
-    toast.success('Report claimed!');
-    fetchData();
+  // Shows the change at once, and puts the old values back if the save fails.
+  const saveReport = async (reportId: string, change: Record<string, any>, done: string) => {
+    const old = reports.find(r => r.id === reportId);
+    const show = (values: Record<string, any>) =>
+      setReports(all => all.map(r => (r.id === reportId ? { ...r, ...values } : r)));
+    show(change);
+    const { data, error } = await supabase.from('rescue_reports').update(change as any).eq('id', reportId).select('id');
+    if (error || !data?.length) {
+      if (old) show(Object.fromEntries(Object.keys(change).map(k => [k, old[k]])));
+      toast.error(error?.message ?? 'Could not save that change');
+      return false;
+    }
+    toast.success(done);
+    return true;
   };
 
-  const updateStatus = async (reportId: string, status: string) => {
-    const { error } = await supabase.from('rescue_reports').update({ status: status as any }).eq('id', reportId);
-    if (error) { toast.error(error.message); return; }
-    toast.success('Status updated');
-    fetchData();
+  const claimReport = async (reportId: string) => {
+    if (!user) return;
+    const saved = await saveReport(reportId, { assigned_ngo_id: user.id, status: 'in_progress' }, 'Report claimed!');
+    if (saved) fetchInterests([...reports.filter(r => r.assigned_ngo_id === user.id).map(r => r.id), reportId]);
   };
+
+  const updateStatus = (reportId: string, status: string) => saveReport(reportId, { status }, 'Status updated');
 
   const saveNotes = async (reportId: string) => {
     const { error } = await supabase.from('rescue_reports').update({ ngo_notes: noteMap[reportId] }).eq('id', reportId);
@@ -144,7 +155,7 @@ const NgoDashboard = () => {
               <CardContent className="p-4">
                 <div className="flex flex-col gap-4 sm:flex-row">
                   {r.image_urls?.[0] && (
-                    <img src={r.image_urls[0]} alt={r.animal_type} className="h-28 w-28 shrink-0 rounded-lg object-cover" />
+                    <img loading="lazy" src={r.image_urls[0]} alt={r.animal_type} className="h-28 w-28 shrink-0 rounded-lg object-cover" />
                   )}
                   <div className="flex-1 space-y-2">
                     <div className="flex items-center justify-between">

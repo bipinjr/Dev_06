@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Bell, Check } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { Link } from 'react-router-dom';
+import { toast } from 'sonner';
 
 const Notifications = () => {
   const { user } = useAuth();
@@ -25,15 +26,28 @@ const Notifications = () => {
 
   useEffect(() => { fetchNotifs(); }, [user]);
 
+  const showRead = (ids: string[], read: boolean) =>
+    setNotifications(all => all.map(n => (ids.includes(n.id) ? { ...n, read } : n)));
+
+  // Shows the change at once, and puts it back if the save fails.
   const markAsRead = async (id: string) => {
-    await supabase.from('notifications').update({ read: true }).eq('id', id);
-    fetchNotifs();
+    showRead([id], true);
+    const { data, error } = await supabase.from('notifications').update({ read: true }).eq('id', id).select('id');
+    if (error || !data?.length) {
+      showRead([id], false);
+      toast.error(error?.message ?? 'Could not mark that as read');
+    }
   };
 
   const markAllRead = async () => {
     if (!user) return;
-    await supabase.from('notifications').update({ read: true }).eq('user_id', user.id).eq('read', false);
-    fetchNotifs();
+    const unread = notifications.filter(n => !n.read).map(n => n.id);
+    showRead(unread, true);
+    const { error } = await supabase.from('notifications').update({ read: true }).eq('user_id', user.id).eq('read', false);
+    if (error) {
+      showRead(unread, false);
+      toast.error(error.message);
+    }
   };
 
   return (
