@@ -89,7 +89,7 @@ const Index = () => {
               <motion.div key={animal.name} {...fade} transition={{ delay: 0.15 * i, duration: 0.5 }}>
                 <Card className="group overflow-hidden transition-all hover:shadow-xl hover:-translate-y-1">
                   <div className="aspect-square overflow-hidden">
-                    <img src={animal.image} alt={animal.name} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
+                    <img loading="lazy" src={animal.image} alt={animal.name} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
                   </div>
                   <CardContent className="p-5">
                     <div className="mb-2 flex items-center justify-between">
@@ -139,7 +139,7 @@ const Index = () => {
         <div className="container">
           <div className="grid items-center gap-10 md:grid-cols-2">
             <motion.div {...fade}>
-              <img src={volunteerTeam} alt="Volunteer team rescuing street animals" className="rounded-2xl shadow-xl" />
+              <img loading="lazy" src={volunteerTeam} alt="Volunteer team rescuing street animals" className="rounded-2xl shadow-xl" />
             </motion.div>
             <motion.div {...fade} transition={{ delay: 0.2 }}>
               <h2 className="mb-4 font-heading text-3xl font-bold md:text-4xl">Join Our Rescue Community</h2>
@@ -195,7 +195,7 @@ const Index = () => {
               </Button>
             </motion.div>
             <motion.div {...fade} transition={{ delay: 0.2 }} className="order-1 md:order-2">
-              <img src={adoptionSuccess} alt="Happy adoption story" className="rounded-2xl shadow-xl" />
+              <img loading="lazy" src={adoptionSuccess} alt="Happy adoption story" className="rounded-2xl shadow-xl" />
             </motion.div>
           </div>
         </div>
